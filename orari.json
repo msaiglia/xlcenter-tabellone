@@ -1,0 +1,101 @@
+{
+  "centro": {
+    "nome": "XLCenter",
+    "tagline": "Professionisti del Fitness",
+    "instagram": "https://www.instagram.com/xlcenter_gym/",
+    "instagramHandle": "@xlcenter_gym"
+  },
+  "meteo": {
+    "lat": 40.8386,
+    "lon": 8.4015,
+    "citta": "Porto Torres"
+  },
+  "config": {
+    "righeVisibili": 8,
+    "preavvisoMinuti": 15
+  },
+  "takeover": {
+    "ogniMinuti": 5,
+    "durataSecondi": 15
+  },
+  "ticker": [
+    "Benvenuto in XLCenter — Professionisti del Fitness",
+    "Prenota la tua prova gratuita in reception",
+    "Nuovi corsi serali di Functional il martedì e giovedì",
+    "Seguici su Instagram @xlcenter_gym per orari e promo"
+  ],
+  "promo": [
+    {
+      "badge": "Open Day",
+      "titolo": "Porta un AMICO",
+      "sottotitolo": "Questo mese alleni insieme: una settimana di prove gratuite per chi non è ancora iscritto."
+    },
+    {
+      "badge": "Nuovo Corso",
+      "titolo": "FUNCTIONAL Training",
+      "sottotitolo": "Martedì e Giovedì ore 19:00 — Sala Corsi. Posti limitati, prenota in reception."
+    },
+    {
+      "badge": "Personal",
+      "titolo": "Allenati con un PRO",
+      "sottotitolo": "Percorsi personalizzati su valutazione. Chiedi del Chinesiologo in sala."
+    }
+  ],
+  "orari": {
+    "lunedi": [
+      { "ora": "09:00", "durata": 60, "attivita": "Pilates", "sala": "Sala Corsi", "trainer": "Giulia", "stato": "auto" },
+      { "ora": "10:30", "durata": 60, "attivita": "Total Body", "sala": "Sala 1", "trainer": "Marco", "stato": "auto" },
+      { "ora": "12:00", "durata": 45, "attivita": "Functional", "sala": "Sala Corsi", "trainer": "Mauro", "stato": "auto" },
+      { "ora": "17:00", "durata": 60, "attivita": "GAG", "sala": "Sala 1", "trainer": "Sara", "stato": "auto" },
+      { "ora": "18:00", "durata": 50, "attivita": "Spinning", "sala": "Sala Spin", "trainer": "Luca", "stato": "auto" },
+      { "ora": "19:00", "durata": 60, "attivita": "Cross Training", "sala": "Sala Corsi", "trainer": "Mauro", "stato": "auto" },
+      { "ora": "20:00", "durata": 60, "attivita": "Boxe", "sala": "Sala 2", "trainer": "Marco", "stato": "auto" }
+    ],
+    "martedi": [
+      { "ora": "09:30", "durata": 60, "attivita": "Yoga", "sala": "Sala Corsi", "trainer": "Elena", "stato": "auto" },
+      { "ora": "11:00", "durata": 60, "attivita": "Tonificazione", "sala": "Sala 1", "trainer": "Sara", "stato": "auto" },
+      { "ora": "17:30", "durata": 50, "attivita": "Spinning", "sala": "Sala Spin", "trainer": "Luca", "stato": "auto" },
+      { "ora": "18:30", "durata": 60, "attivita": "Pump", "sala": "Sala 1", "trainer": "Marco", "stato": "auto" },
+      { "ora": "19:00", "durata": 60, "attivita": "Functional", "sala": "Sala Corsi", "trainer": "Mauro", "stato": "auto" },
+      { "ora": "20:00", "durata": 60, "attivita": "Pilates", "sala": "Sala 2", "trainer": "Giulia", "stato": "auto" }
+    ],
+    "mercoledi": [
+      { "ora": "09:00", "durata": 60, "attivita": "Total Body", "sala": "Sala 1", "trainer": "Sara", "stato": "auto" },
+      { "ora": "10:30", "durata": 45, "attivita": "Stretching", "sala": "Sala Corsi", "trainer": "Elena", "stato": "auto" },
+      { "ora": "12:00", "durata": 45, "attivita": "Functional", "sala": "Sala Corsi", "trainer": "Mauro", "stato": "auto" },
+      { "ora": "17:00", "durata": 60, "attivita": "GAG", "sala": "Sala 1", "trainer": "Giulia", "stato": "auto" },
+      { "ora": "18:00", "durata": 50, "attivita": "Spinning", "sala": "Sala Spin", "trainer": "Luca", "stato": "auto" },
+      { "ora": "19:00", "durata": 60, "attivita": "Cross Training", "sala": "Sala Corsi", "trainer": "Mauro", "stato": "auto" },
+      { "ora": "20:00", "durata": 60, "attivita": "Boxe", "sala": "Sala 2", "trainer": "Marco", "stato": "auto" }
+    ],
+    "giovedi": [
+      { "ora": "09:30", "durata": 60, "attivita": "Yoga", "sala": "Sala Corsi", "trainer": "Elena", "stato": "auto" },
+      { "ora": "11:00", "durata": 60, "attivita": "Pilates", "sala": "Sala Corsi", "trainer": "Giulia", "stato": "auto" },
+      { "ora": "17:30", "durata": 50, "attivita": "Spinning", "sala": "Sala Spin", "trainer": "Luca", "stato": "auto" },
+      { "ora": "18:30", "durata": 60, "attivita": "Tonificazione", "sala": "Sala 1", "trainer": "Sara", "stato": "auto" },
+      { "ora": "19:00", "durata": 60, "attivita": "Functional", "sala": "Sala Corsi", "trainer": "Mauro", "stato": "auto" },
+      { "ora": "20:00", "durata": 60, "attivita": "Pump", "sala": "Sala 1", "trainer": "Marco", "stato": "auto" }
+    ],
+    "venerdi": [
+      { "ora": "09:00", "durata": 60, "attivita": "Total Body", "sala": "Sala 1", "trainer": "Marco", "stato": "auto" },
+      { "ora": "10:30", "durata": 60, "attivita": "Pilates", "sala": "Sala Corsi", "trainer": "Giulia", "stato": "auto" },
+      { "ora": "12:00", "durata": 45, "attivita": "Functional", "sala": "Sala Corsi", "trainer": "Mauro", "stato": "auto" },
+      { "ora": "17:00", "durata": 60, "attivita": "GAG", "sala": "Sala 1", "trainer": "Sara", "stato": "auto" },
+      { "ora": "18:00", "durata": 50, "attivita": "Spinning", "sala": "Sala Spin", "trainer": "Luca", "stato": "auto" },
+      { "ora": "19:00", "durata": 60, "attivita": "Cross Training", "sala": "Sala Corsi", "trainer": "Mauro", "stato": "auto" }
+    ],
+    "sabato": [
+      { "ora": "09:30", "durata": 60, "attivita": "Functional", "sala": "Sala Corsi", "trainer": "Mauro", "stato": "auto" },
+      { "ora": "10:30", "durata": 60, "attivita": "Spinning", "sala": "Sala Spin", "trainer": "Luca", "stato": "auto" },
+      { "ora": "11:30", "durata": 60, "attivita": "Total Body", "sala": "Sala 1", "trainer": "Sara", "stato": "auto" },
+      { "ora": "12:30", "durata": 45, "attivita": "Stretching", "sala": "Sala Corsi", "trainer": "Elena", "stato": "auto" },
+      { "ora": "16:00", "durata": 60, "attivita": "GAG", "sala": "Sala 1", "trainer": "Giulia", "stato": "auto" },
+      { "ora": "17:00", "durata": 60, "attivita": "Pilates", "sala": "Sala Corsi", "trainer": "Giulia", "stato": "auto" },
+      { "ora": "18:00", "durata": 60, "attivita": "Boxe", "sala": "Sala 2", "trainer": "Marco", "stato": "auto" }
+    ],
+    "domenica": [
+      { "ora": "10:00", "durata": 60, "attivita": "Open Sala Pesi", "sala": "Sala Pesi", "trainer": "Staff", "stato": "auto" },
+      { "ora": "11:00", "durata": 60, "attivita": "Yoga", "sala": "Sala Corsi", "trainer": "Elena", "stato": "auto" }
+    ]
+  }
+}
