@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XLCenter · Pannello</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#ED1E24; --yellow:#FFD400; --bg:#0c0d10; --panel:#15171c; --panel2:#1c1f26;
+    --line:#2a2e37; --text:#f1f2f4; --muted:#9aa0aa; --ok:#34c759;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.45;}
+  h1,h2,h3,.brand,.tab,button{font-family:'Oswald',system-ui,sans-serif;}
+  a{color:var(--yellow);}
+
+  /* ===== Login ===== */
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px;width:100%;max-width:380px;}
+  .brand{font-weight:700;font-size:30px;letter-spacing:.01em;text-transform:uppercase;margin-bottom:4px;}
+  .brand .x{color:var(--red);} .brand .y{color:var(--yellow);font-size:14px;letter-spacing:.2em;display:block;margin-top:2px;}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:22px;}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em;}
+  input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+    padding:12px 13px;color:var(--text);font-size:15px;font-family:inherit;}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);}
+  .btn{font-weight:600;font-size:15px;letter-spacing:.03em;text-transform:uppercase;border:none;border-radius:9px;
+    padding:12px 18px;cursor:pointer;background:var(--red);color:#fff;transition:filter .15s,transform .05s;}
+  .btn:hover{filter:brightness(1.08);} .btn:active{transform:translateY(1px);}
+  .btn.alt{background:var(--panel2);color:var(--text);border:1px solid var(--line);}
+  .btn.ok{background:var(--ok);} .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);}
+  .btn.sm{padding:8px 12px;font-size:13px;}
+  .btn.full{width:100%;margin-top:22px;}
+  .err{color:#ff6b6b;font-size:13px;margin-top:12px;min-height:16px;}
+
+  /* ===== App ===== */
+  #app{display:none;max-width:1000px;margin:0 auto;padding:0 16px 80px;}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 4px;
+    position:sticky;top:0;background:linear-gradient(var(--bg),var(--bg) 70%,transparent);z-index:5;}
+  .top .who{font-size:13px;color:var(--muted);}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:20px;}
+  .tab{background:none;border:none;color:var(--muted);font-size:15px;font-weight:600;letter-spacing:.04em;
+    text-transform:uppercase;padding:12px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;}
+  .tab.active{color:#fff;border-bottom-color:var(--red);}
+  .panel{display:none;} .panel.active{display:block;}
+
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+  .days{display:flex;gap:6px;flex-wrap:wrap;}
+  .day{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:20px;
+    padding:8px 14px;cursor:pointer;font-size:14px;font-weight:600;text-transform:capitalize;}
+  .day.active{background:var(--red);color:#fff;border-color:var(--red);}
+
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .grid .full{grid-column:1/-1;}
+  .row-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;}
+  .hint{color:var(--muted);font-size:13px;margin-bottom:16px;}
+  .empty{color:var(--muted);text-align:center;padding:30px;border:1px dashed var(--line);border-radius:12px;}
+  .saved{color:var(--ok);font-size:13px;}
+  .listrow{display:flex;gap:10px;align-items:center;margin-bottom:10px;}
+  .listrow input{flex:1;}
+  .spinner{color:var(--muted);padding:24px;text-align:center;}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;
+    padding:12px 20px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;}
+  .toast.show{opacity:1;}
+  .seedbox{background:var(--panel);border:1px dashed var(--red);border-radius:12px;padding:18px;margin-bottom:18px;}
+  @media(max-width:560px){ .grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="card">
+    <div class="brand"><span class="x">XL</span>Center<span class="y">Pannello Tabellone</span></div>
+    <div class="sub">Accedi per gestire orari, promo e messaggi.</div>
+    <label>Email</label>
+    <input id="email" type="email" autocomplete="username" placeholder="tua@email.it">
+    <label>Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button class="btn full" id="loginBtn">Accedi</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="top">
+    <div class="brand" style="font-size:22px"><span class="x">XL</span>Center <span style="color:var(--muted);font-size:14px;font-weight:500">Pannello</span></div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="who" id="who"></span>
+      <button class="btn ghost sm" id="logoutBtn">Esci</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="corsi">Corsi</button>
+    <button class="tab" data-tab="ticker">Messaggi</button>
+    <button class="tab" data-tab="promo">Promo</button>
+    <button class="tab" data-tab="imp">Impostazioni</button>
+  </div>
+
+  <!-- CORSI -->
+  <div class="panel active" data-panel="corsi">
+    <div id="seedWrap"></div>
+    <div class="toolbar">
+      <div class="days" id="days"></div>
+    </div>
+    <div class="hint">Lo stato <b>auto</b> calcola da solo "in corso / tra poco / previsto". Usa "Al completo" o "Annullato" per forzarlo a mano.</div>
+    <div id="corsiList"></div>
+    <button class="btn" id="addCorso">+ Aggiungi corso</button>
+  </div>
+
+  <!-- TICKER -->
+  <div class="panel" data-panel="ticker">
+    <div class="hint">I messaggi che scorrono nella fascia in basso del tabellone.</div>
+    <div id="tickerList"></div>
+    <button class="btn alt sm" id="addTicker">+ Aggiungi messaggio</button>
+    <div class="row-actions"><button class="btn ok" id="saveTicker">Salva messaggi</button></div>
+  </div>
+
+  <!-- PROMO -->
+  <div class="panel" data-panel="promo">
+    <div class="hint">Le schermate pubblicitarie a tutto schermo che compaiono a rotazione. Le PAROLE IN MAIUSCOLO nel titolo vengono evidenziate in rosso.</div>
+    <div id="promoList"></div>
+    <button class="btn alt sm" id="addPromo">+ Aggiungi promo</button>
+    <div class="row-actions"><button class="btn ok" id="savePromo">Salva promo</button></div>
+  </div>
+
+  <!-- IMPOSTAZIONI -->
+  <div class="panel" data-panel="imp">
+    <div class="item">
+      <h3 style="margin-bottom:12px">Tabellone</h3>
+      <div class="grid">
+        <div><label>Righe visibili</label><input id="imp_righe" type="number" min="3" max="10"></div>
+        <div><label>Preavviso "tra poco" (min)</label><input id="imp_pre" type="number" min="0" max="60"></div>
+        <div><label>Promo: ogni quanti minuti</label><input id="imp_tkmin" type="number" min="1" max="60"></div>
+        <div><label>Promo: durata (secondi)</label><input id="imp_tksec" type="number" min="3" max="60"></div>
+      </div>
+    </div>
+    <div class="item">
+      <h3 style="margin-bottom:12px">Meteo</h3>
+      <div class="grid">
+        <div><label>Città</label><input id="imp_citta" type="text"></div>
+        <div></div>
+        <div><label>Latitudine</label><input id="imp_lat" type="number" step="0.0001"></div>
+        <div><label>Longitudine</label><input id="imp_lon" type="number" step="0.0001"></div>
+      </div>
+    </div>
+    <div class="item">
+      <h3 style="margin-bottom:12px">Centro</h3>
+      <div class="grid">
+        <div><label>Nome</label><input id="imp_nome" type="text"></div>
+        <div><label>Tagline</label><input id="imp_tag" type="text"></div>
+        <div><label>Link Instagram</label><input id="imp_ig" type="text"></div>
+        <div><label>Handle (es. @xlcenter_gym)</label><input id="imp_handle" type="text"></div>
+      </div>
+    </div>
+    <div class="row-actions"><button class="btn ok" id="saveImp">Salva impostazioni</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc, setDoc, writeBatch }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAB2QJBvzYEVsHMGDjqBjyeUd9j1jGgIXw",
+    authDomain: "xlcenter-tabellone.firebaseapp.com",
+    projectId: "xlcenter-tabellone",
+    storageBucket: "xlcenter-tabellone.firebasestorage.app",
+    messagingSenderId: "742997772318",
+    appId: "1:742997772318:web:49e2a752c1abe7fba8860f"
+  };
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const GIORNI=["lunedi","martedi","mercoledi","giovedi","venerdi","sabato","domenica"];
+  const GIORNI_IT={lunedi:"Lunedì",martedi:"Martedì",mercoledi:"Mercoledì",giovedi:"Giovedì",venerdi:"Venerdì",sabato:"Sabato",domenica:"Domenica"};
+  let selDay = GIORNI[(new Date().getDay()+6)%7]; // oggi
+  let tickerArr=[], promoArr=[], impDoc={};
+
+  const $=s=>document.querySelector(s);
+  const toast=(m)=>{const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800);};
+
+  /* ===== AUTH ===== */
+  $("#loginBtn").addEventListener("click", async ()=>{
+    const e=$("#email").value.trim(), p=$("#password").value;
+    $("#loginErr").textContent="";
+    try{ await signInWithEmailAndPassword(auth,e,p); }
+    catch(err){
+      const map={"auth/invalid-credential":"Email o password errati.","auth/invalid-email":"Email non valida.","auth/too-many-requests":"Troppi tentativi, riprova tra poco."};
+      $("#loginErr").textContent = map[err.code] || ("Errore: "+err.code);
+    }
+  });
+  $("#password").addEventListener("keydown",e=>{ if(e.key==="Enter")$("#loginBtn").click(); });
+  $("#logoutBtn").addEventListener("click",()=>signOut(auth));
+
+  onAuthStateChanged(auth, user=>{
+    if(user){
+      $("#login").style.display="none";
+      $("#app").style.display="block";
+      $("#who").textContent=user.email;
+      loadAll();
+    }else{
+      $("#app").style.display="none";
+      $("#login").style.display="flex";
+    }
+  });
+
+  /* ===== TABS ===== */
+  document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    document.querySelector(`.panel[data-panel="${t.dataset.tab}"]`).classList.add("active");
+  }));
+
+  /* ===== LOAD ===== */
+  async function loadAll(){
+    await loadImp();
+    await renderDays();
+    await renderCorsi();
+    renderTicker(); renderPromo(); fillImp();
+  }
+
+  async function loadImp(){
+    try{
+      const s=await getDoc(doc(db,"impostazioni","generali"));
+      impDoc = s.exists()? s.data() : {};
+    }catch(e){ impDoc={}; }
+    tickerArr = Array.isArray(impDoc.ticker)? impDoc.ticker.slice() : [];
+    promoArr  = Array.isArray(impDoc.promo)? impDoc.promo.map(p=>({...p})) : [];
+  }
+
+  /* ===== SEED ===== */
+  const SEED = {
+    impostazioni:{
+      centro:{nome:"XLCenter",tagline:"Professionisti del Fitness",instagram:"https://www.instagram.com/xlcenter_gym/",instagramHandle:"@xlcenter_gym"},
+      meteo:{lat:40.8386,lon:8.4015,citta:"Porto Torres"},
+      config:{righeVisibili:6,preavvisoMinuti:15},
+      takeover:{ogniMinuti:5,durataSecondi:15},
+      ticker:["Benvenuto in XLCenter — Professionisti del Fitness","Prenota la tua prova gratuita in reception","Seguici su Instagram @xlcenter_gym per orari e promo"],
+      promo:[
+        {badge:"Open Day",titolo:"Porta un AMICO",sottotitolo:"Una settimana di prove gratuite per chi non è ancora iscritto."},
+        {badge:"Nuovo Corso",titolo:"FUNCTIONAL Training",sottotitolo:"Martedì e Giovedì ore 19:00 — Sala Corsi. Prenota in reception."}
+      ]
+    },
+    orari:{
+      lunedi:[{ora:"09:00",durata:60,attivita:"Pilates",sala:"Sala Corsi",trainer:"Giulia"},{ora:"18:00",durata:50,attivita:"Spinning",sala:"Sala Spin",trainer:"Luca"},{ora:"19:00",durata:60,attivita:"Functional",sala:"Sala Corsi",trainer:"Mauro"}],
+      martedi:[{ora:"09:30",durata:60,attivita:"Yoga",sala:"Sala Corsi",trainer:"Elena"},{ora:"19:00",durata:60,attivita:"Functional",sala:"Sala Corsi",trainer:"Mauro"}],
+      mercoledi:[{ora:"12:00",durata:45,attivita:"Functional",sala:"Sala Corsi",trainer:"Mauro"},{ora:"18:00",durata:50,attivita:"Spinning",sala:"Sala Spin",trainer:"Luca"}],
+      giovedi:[{ora:"09:30",durata:60,attivita:"Yoga",sala:"Sala Corsi",trainer:"Elena"},{ora:"19:00",durata:60,attivita:"Functional",sala:"Sala Corsi",trainer:"Mauro"}],
+      venerdi:[{ora:"12:00",durata:45,attivita:"Functional",sala:"Sala Corsi",trainer:"Mauro"},{ora:"17:00",durata:60,attivita:"GAG",sala:"Sala 1",trainer:"Sara"}],
+      sabato:[{ora:"09:30",durata:60,attivita:"Functional",sala:"Sala Corsi",trainer:"Mauro"},{ora:"10:30",durata:60,attivita:"Spinning",sala:"Sala Spin",trainer:"Luca"}],
+      domenica:[{ora:"10:00",durata:60,attivita:"Open Sala Pesi",sala:"Sala Pesi",trainer:"Staff"}]
+    }
+  };
+
+  async function maybeShowSeed(){
+    const wrap=$("#seedWrap");wrap.innerHTML="";
+    const snap=await getDocs(collection(db,"corsi"));
+    if(snap.empty){
+      wrap.innerHTML=`<div class="seedbox"><b>Database vuoto.</b> Vuoi caricare un orario di esempio per partire? Potrai modificarlo subito.
+        <div style="margin-top:12px"><button class="btn sm" id="seedBtn">Carica dati di esempio</button></div></div>`;
+      $("#seedBtn").addEventListener("click", async ()=>{
+        $("#seedBtn").textContent="Carico…"; $("#seedBtn").disabled=true;
+        try{
+          const batch=writeBatch(db);
+          batch.set(doc(db,"impostazioni","generali"), SEED.impostazioni);
+          for(const g of Object.keys(SEED.orari))
+            for(const c of SEED.orari[g])
+              batch.set(doc(collection(db,"corsi")), Object.assign({giorno:g}, c, {stato:"auto"}));
+          await batch.commit();
+          toast("Dati di esempio caricati");
+          await loadAll();
+        }catch(e){ alert("Errore nel caricamento: "+e.message); $("#seedBtn").disabled=false; $("#seedBtn").textContent="Carica dati di esempio"; }
+      });
+    }
+  }
+
+  /* ===== CORSI ===== */
+  async function renderDays(){
+    const d=$("#days");d.innerHTML="";
+    GIORNI.forEach(g=>{
+      const b=document.createElement("button");
+      b.className="day"+(g===selDay?" active":"");b.textContent=GIORNI_IT[g];
+      b.addEventListener("click",()=>{selDay=g;renderDays();renderCorsi();});
+      d.appendChild(b);
+    });
+  }
+
+  function corsoCard(c){
+    const div=document.createElement("div");div.className="item";div.dataset.id=c.id||"";
+    div.innerHTML=`
+      <div class="grid">
+        <div><label>Orario</label><input class="f-ora" type="time" value="${c.ora||""}"></div>
+        <div><label>Durata (min)</label><input class="f-durata" type="number" min="10" max="180" value="${c.durata||60}"></div>
+        <div class="full"><label>Attività</label><input class="f-attivita" type="text" maxlength="14" value="${(c.attivita||"").replace(/"/g,'&quot;')}"></div>
+        <div><label>Sala</label><input class="f-sala" type="text" maxlength="10" value="${(c.sala||"").replace(/"/g,'&quot;')}"></div>
+        <div><label>Trainer</label><input class="f-trainer" type="text" maxlength="8" value="${(c.trainer||"").replace(/"/g,'&quot;')}"></div>
+        <div class="full"><label>Stato</label><select class="f-stato">
+          <option value="auto">Automatico</option>
+          <option value="AL COMPLETO">Al completo</option>
+          <option value="ANNULLATO">Annullato</option>
+        </select></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn ghost sm f-del">Elimina</button>
+        <button class="btn ok sm f-save">Salva</button>
+      </div>`;
+    div.querySelector(".f-stato").value = (c.stato && c.stato!=="auto")? c.stato : "auto";
+    div.querySelector(".f-save").addEventListener("click",()=>saveCorso(div));
+    div.querySelector(".f-del").addEventListener("click",()=>delCorso(div));
+    return div;
+  }
+
+  async function renderCorsi(){
+    const list=$("#corsiList");list.innerHTML='<div class="spinner">Carico…</div>';
+    await maybeShowSeed();
+    let snap;
+    try{ snap=await getDocs(collection(db,"corsi")); }
+    catch(e){ list.innerHTML='<div class="empty">Errore di lettura. Hai pubblicato le regole di sicurezza?</div>'; return; }
+    const arr=[];snap.forEach(d=>{const x=d.data();if(x.giorno===selDay)arr.push(Object.assign({id:d.id},x));});
+    arr.sort((a,b)=>(a.ora||"").localeCompare(b.ora||""));
+    list.innerHTML="";
+    if(arr.length===0){ list.innerHTML=`<div class="empty">Nessun corso per ${GIORNI_IT[selDay]}. Aggiungine uno qui sotto.</div>`; }
+    arr.forEach(c=>list.appendChild(corsoCard(c)));
+  }
+
+  function readCard(div){
+    return {
+      giorno:selDay,
+      ora:div.querySelector(".f-ora").value,
+      durata:parseInt(div.querySelector(".f-durata").value)||60,
+      attivita:div.querySelector(".f-attivita").value.trim(),
+      sala:div.querySelector(".f-sala").value.trim(),
+      trainer:div.querySelector(".f-trainer").value.trim(),
+      stato:div.querySelector(".f-stato").value
+    };
+  }
+  async function saveCorso(div){
+    const data=readCard(div);
+    if(!data.ora||!data.attivita){ alert("Inserisci almeno orario e attività."); return; }
+    const id=div.dataset.id;
+    try{
+      if(id){ await updateDoc(doc(db,"corsi",id), data); }
+      else{ const ref=await addDoc(collection(db,"corsi"), data); div.dataset.id=ref.id; }
+      toast("Salvato"); renderCorsi();
+    }catch(e){ alert("Errore: "+e.message); }
+  }
+  async function delCorso(div){
+    const id=div.dataset.id;
+    if(!id){ div.remove(); return; }
+    if(!confirm("Eliminare questo corso?")) return;
+    try{ await deleteDoc(doc(db,"corsi",id)); toast("Eliminato"); renderCorsi(); }
+    catch(e){ alert("Errore: "+e.message); }
+  }
+  $("#addCorso").addEventListener("click",()=>{
+    $("#corsiList").querySelector(".empty")?.remove();
+    $("#corsiList").appendChild(corsoCard({stato:"auto",durata:60}));
+  });
+
+  /* ===== TICKER ===== */
+  function renderTicker(){
+    const l=$("#tickerList");l.innerHTML="";
+    tickerArr.forEach((m,i)=>{
+      const r=document.createElement("div");r.className="listrow";
+      r.innerHTML=`<input type="text" value="${m.replace(/"/g,'&quot;')}"><button class="btn ghost sm">✕</button>`;
+      r.querySelector("input").addEventListener("input",e=>tickerArr[i]=e.target.value);
+      r.querySelector("button").addEventListener("click",()=>{tickerArr.splice(i,1);renderTicker();});
+      l.appendChild(r);
+    });
+  }
+  $("#addTicker").addEventListener("click",()=>{tickerArr.push("");renderTicker();});
+  $("#saveTicker").addEventListener("click",async()=>{
+    try{ await setDoc(doc(db,"impostazioni","generali"),{ticker:tickerArr.filter(x=>x.trim())}, {merge:true}); toast("Messaggi salvati"); }
+    catch(e){ alert("Errore: "+e.message); }
+  });
+
+  /* ===== PROMO ===== */
+  function renderPromo(){
+    const l=$("#promoList");l.innerHTML="";
+    promoArr.forEach((p,i)=>{
+      const it=document.createElement("div");it.className="item";
+      it.innerHTML=`
+        <div class="grid">
+          <div><label>Etichetta (in alto)</label><input class="p-badge" type="text" value="${(p.badge||"").replace(/"/g,'&quot;')}"></div>
+          <div><label>Titolo (MAIUSCOLO = rosso)</label><input class="p-titolo" type="text" value="${(p.titolo||"").replace(/"/g,'&quot;')}"></div>
+          <div class="full"><label>Sottotitolo</label><textarea class="p-sub" rows="2">${(p.sottotitolo||"")}</textarea></div>
+        </div>
+        <div class="row-actions"><button class="btn ghost sm">Elimina</button></div>`;
+      it.querySelector(".p-badge").addEventListener("input",e=>promoArr[i].badge=e.target.value);
+      it.querySelector(".p-titolo").addEventListener("input",e=>promoArr[i].titolo=e.target.value);
+      it.querySelector(".p-sub").addEventListener("input",e=>promoArr[i].sottotitolo=e.target.value);
+      it.querySelector("button").addEventListener("click",()=>{promoArr.splice(i,1);renderPromo();});
+      l.appendChild(it);
+    });
+  }
+  $("#addPromo").addEventListener("click",()=>{promoArr.push({badge:"",titolo:"",sottotitolo:""});renderPromo();});
+  $("#savePromo").addEventListener("click",async()=>{
+    try{ await setDoc(doc(db,"impostazioni","generali"),{promo:promoArr.filter(p=>p.titolo&&p.titolo.trim())}, {merge:true}); toast("Promo salvate"); }
+    catch(e){ alert("Errore: "+e.message); }
+  });
+
+  /* ===== IMPOSTAZIONI ===== */
+  function fillImp(){
+    const cfg=impDoc.config||{}, tk=impDoc.takeover||{}, mt=impDoc.meteo||{}, ce=impDoc.centro||{};
+    $("#imp_righe").value=cfg.righeVisibili??6;
+    $("#imp_pre").value=cfg.preavvisoMinuti??15;
+    $("#imp_tkmin").value=tk.ogniMinuti??5;
+    $("#imp_tksec").value=tk.durataSecondi??15;
+    $("#imp_citta").value=mt.citta??"Porto Torres";
+    $("#imp_lat").value=mt.lat??40.8386;
+    $("#imp_lon").value=mt.lon??8.4015;
+    $("#imp_nome").value=ce.nome??"XLCenter";
+    $("#imp_tag").value=ce.tagline??"Professionisti del Fitness";
+    $("#imp_ig").value=ce.instagram??"https://www.instagram.com/xlcenter_gym/";
+    $("#imp_handle").value=ce.instagramHandle??"@xlcenter_gym";
+  }
+  $("#saveImp").addEventListener("click",async()=>{
+    const data={
+      config:{righeVisibili:parseInt($("#imp_righe").value)||6, preavvisoMinuti:parseInt($("#imp_pre").value)||15},
+      takeover:{ogniMinuti:parseInt($("#imp_tkmin").value)||5, durataSecondi:parseInt($("#imp_tksec").value)||15},
+      meteo:{citta:$("#imp_citta").value.trim(), lat:parseFloat($("#imp_lat").value), lon:parseFloat($("#imp_lon").value)},
+      centro:{nome:$("#imp_nome").value.trim(), tagline:$("#imp_tag").value.trim(), instagram:$("#imp_ig").value.trim(), instagramHandle:$("#imp_handle").value.trim()}
+    };
+    try{ await setDoc(doc(db,"impostazioni","generali"), data, {merge:true}); impDoc=Object.assign(impDoc,data); toast("Impostazioni salvate"); }
+    catch(e){ alert("Errore: "+e.message); }
+  });
+</script>
+</body>
+</html>

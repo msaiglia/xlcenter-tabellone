@@ -32,7 +32,7 @@
     background:
       radial-gradient(120% 120% at 50% 0%, #14161a 0%, #060708 55%, #000 100%);
     color:var(--flap-text);
-    padding:46px 52px 40px;
+    padding:46px 44px 40px;
     display:flex;flex-direction:column;
     overflow:hidden;
   }
@@ -245,7 +245,7 @@ const DEFAULT_DATA = {
   "centro": { "nome":"XLCenter", "tagline":"Professionisti del Fitness",
     "instagram":"https://www.instagram.com/xlcenter_gym/", "instagramHandle":"@xlcenter_gym" },
   "meteo": { "lat":40.8386, "lon":8.4015, "citta":"Porto Torres" },
-  "config": { "righeVisibili":8, "preavvisoMinuti":15 },
+  "config": { "righeVisibili":6, "preavvisoMinuti":15 },
   "takeover": { "ogniMinuti":5, "durataSecondi":15 },
   "ticker": [
     "Benvenuto in XLCenter — Professionisti del Fitness",
@@ -435,7 +435,7 @@ class Display{
    STATO APP
 ============================================================ */
 let DATA=DEFAULT_DATA;
-const COLW={orario:5,attivita:18,sala:11,trainer:9,stato:11};
+const COLW={orario:5,attivita:14,sala:10,trainer:8,stato:11};
 const DAYS=["domenica","lunedi","martedi","mercoledi","giovedi","venerdi","sabato"];
 const DAYS_IT=["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
 const MONTHS=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
@@ -494,7 +494,7 @@ function computeRows(now){
       if(nowMin>=end){continue;}
       else if(nowMin>=start){stato="IN CORSO";cls="c-yellow";}
       else if(start-nowMin<=pre){stato="TRA POCO";cls="c-white";}
-      else {stato="IN PROGRAMMA";cls="c-dim";}
+      else {stato="PREVISTO";cls="c-dim";}
     }
     active.push({...c,_start:start,_end:end,_stato:stato,_cls:cls,_now:(nowMin>=start&&nowMin<end&&!forced)});
   }
@@ -642,19 +642,13 @@ window.addEventListener("mousemove",cursorIdle);
 
 /* ===== Avvio ===== */
 async function init(){
-  // prova a caricare orari.json (ha la precedenza)
-  try{
-    const r=await fetch("orari.json",{cache:"no-store"});
-    if(r.ok){ const j=await r.json(); DATA=Object.assign({},DEFAULT_DATA,j); }
-  }catch(e){ /* usa DEFAULT_DATA */ }
-
+  // parte dai dati di esempio; Firebase (script in fondo) li sostituisce live
   setGridVars();
   buildBoard();
   buildTicker();
   buildQR();
   const now=new Date();
   renderHeader(now);
-  // partenza "accensione": tutto a vuoto poi flip
   renderClock(now);
   renderBoard(now);
   loadWeather(); setInterval(loadWeather,30*60000);
@@ -662,6 +656,39 @@ async function init(){
   loop();
   fit();
 }
+
+/* ===== Ponti per i dati live da Firebase ===== */
+function refreshAll(){
+  const now=new Date();
+  buildTicker(); buildQR();
+  renderHeader(now); renderBoard(now);
+}
+window.__xlcSettings=function(s){
+  if(!s) return;
+  if(s.centro) DATA.centro=Object.assign({},DATA.centro,s.centro);
+  if(s.meteo){
+    const changed=!DATA.meteo||DATA.meteo.lat!==s.meteo.lat||DATA.meteo.lon!==s.meteo.lon;
+    DATA.meteo=Object.assign({},DATA.meteo,s.meteo);
+    if(changed) loadWeather();
+  }
+  if(s.config){
+    const oldRows=(DATA.config||{}).righeVisibili;
+    DATA.config=Object.assign({},DATA.config,s.config);
+    if(s.config.righeVisibili && s.config.righeVisibili!==oldRows){ buildBoard(); }
+  }
+  if(s.takeover){ DATA.takeover=Object.assign({},DATA.takeover,s.takeover); scheduleTakeover(); }
+  if(Array.isArray(s.ticker)) DATA.ticker=s.ticker;
+  if(Array.isArray(s.promo)) DATA.promo=s.promo;
+  refreshAll();
+};
+window.__xlcCorsi=function(arr){
+  if(!Array.isArray(arr) || arr.length===0) return; // non ancora popolato: resta sui dati di esempio
+  const o={lunedi:[],martedi:[],mercoledi:[],giovedi:[],venerdi:[],sabato:[],domenica:[]};
+  arr.forEach(c=>{ if(o[c.giorno]) o[c.giorno].push({ora:c.ora,durata:c.durata||60,attivita:c.attivita,sala:c.sala,trainer:c.trainer,stato:c.stato||"auto"}); });
+  Object.keys(o).forEach(k=>o[k].sort((a,b)=>(a.ora||"").localeCompare(b.ora||"")));
+  DATA.orari=o;
+  renderBoard(new Date());
+};
 
 document.getElementById("start-btn").addEventListener("click",async(e)=>{
   e.stopPropagation();
@@ -677,16 +704,42 @@ window.addEventListener("keydown",e=>{
   if(e.key==="s"||e.key==="S"){ SOUND_ON=!SOUND_ON; if(SOUND_ON&&!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}} }
 });
 
-/* dimensioni celle (px su stage 1920x1080) */
-document.documentElement.style.setProperty("--cw","30px");
-document.documentElement.style.setProperty("--ch","46px");
-document.documentElement.style.setProperty("--cf","32px");
-document.documentElement.style.setProperty("--colgap","16px");
-document.documentElement.style.setProperty("--clock-cw","42px");
-document.documentElement.style.setProperty("--clock-ch","70px");
-document.documentElement.style.setProperty("--clock-cf","56px");
+/* dimensioni celle XL (px su stage 1920x1080) — leggibili a 2-3 metri */
+document.documentElement.style.setProperty("--cw","32px");
+document.documentElement.style.setProperty("--ch","52px");
+document.documentElement.style.setProperty("--cf","40px");
+document.documentElement.style.setProperty("--colgap","44px");
+document.documentElement.style.setProperty("--clock-cw","46px");
+document.documentElement.style.setProperty("--clock-ch","78px");
+document.documentElement.style.setProperty("--clock-cf","62px");
 
 init();
+</script>
+
+<!-- ===== Firebase: dati live (lettura) ===== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAB2QJBvzYEVsHMGDjqBjyeUd9j1jGgIXw",
+    authDomain: "xlcenter-tabellone.firebaseapp.com",
+    projectId: "xlcenter-tabellone",
+    storageBucket: "xlcenter-tabellone.firebasestorage.app",
+    messagingSenderId: "742997772318",
+    appId: "1:742997772318:web:49e2a752c1abe7fba8860f"
+  };
+
+  try{
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    onSnapshot(doc(db,"impostazioni","generali"),
+      s=>{ if(window.__xlcSettings) window.__xlcSettings(s.exists()? s.data() : null); },
+      e=>console.warn("impostazioni:",e.message));
+    onSnapshot(collection(db,"corsi"),
+      snap=>{ const arr=[]; snap.forEach(d=>arr.push(Object.assign({id:d.id}, d.data()))); if(window.__xlcCorsi) window.__xlcCorsi(arr); },
+      e=>console.warn("corsi:",e.message));
+  }catch(e){ console.warn("Firebase non inizializzato:", e.message); }
 </script>
 </body>
 </html>
